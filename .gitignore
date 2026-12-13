@@ -13,7 +13,11 @@
 *.pdb
 *.dll
 *.ilk
+*.os
+project/addons/zylann.voxel/bin/
 
 shaders/dev/.godot/
 *.gen.glsl
 *.gen.h
+.env
+doc_data.gen.cpp
