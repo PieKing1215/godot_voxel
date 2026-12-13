@@ -433,7 +433,7 @@ void box_blur_slow_ref(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vec
 
 #endif
 
-void box_blur(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vector3f sphere_pos, float sphere_radius) {
+void box_blur(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vector3f sphere_pos, float sphere_radius, float strength, bool constant_strength) {
 	ZN_PROFILE_SCOPE();
 	ZN_ASSERT_RETURN(radius >= 1);
 
@@ -621,7 +621,7 @@ void box_blur(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vector3f sph
 					}
 
 					// Brush factor
-					const float factor = math::clamp(1.f - sphere_ds / sphere_radius_s, 0.f, 1.f);
+					const float factor = strength * (constant_strength ? 1.0 : math::clamp(1.f - sphere_ds / sphere_radius_s, 0.f, 1.f));
 
 					const Vector3i tmp_pos(dst_pos.x + radius, dst_pos.y, dst_pos.z + radius);
 					const unsigned int tmp_loc = Vector3iUtil::get_zxy_index(tmp_pos, tmp_size);

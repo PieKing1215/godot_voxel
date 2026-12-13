@@ -792,7 +792,7 @@ struct DoShapeSingleBuffer {
 void box_blur_slow_ref(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vector3f sphere_pos, float sphere_radius);
 #endif
 
-void box_blur(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vector3f sphere_pos, float sphere_radius);
+void box_blur(const VoxelBuffer &src, VoxelBuffer &dst, int radius, Vector3f sphere_pos, float sphere_radius, float strength = 1.0, bool constant_strength = false);
 
 void grow_sphere(VoxelBuffer &src, float strength, Vector3f sphere_pos, float sphere_radius);
 

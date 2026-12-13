@@ -336,7 +336,7 @@ void VoxelTool::paste_masked_writable_list(
 	// Implemented in derived classes
 }
 
-void VoxelTool::smooth_sphere(Vector3 sphere_center, float sphere_radius, int blur_radius) {
+void VoxelTool::smooth_sphere(Vector3 sphere_center, float sphere_radius, int blur_radius, float strength, bool constant_strength) {
 	ZN_PROFILE_SCOPE();
 	ZN_ASSERT_RETURN(blur_radius >= 1 && blur_radius <= 64);
 	ZN_ASSERT_RETURN(sphere_radius >= 0.01f);
@@ -364,7 +364,7 @@ void VoxelTool::smooth_sphere(Vector3 sphere_center, float sphere_radius, int bl
 		VoxelBuffer smooth_buffer(VoxelBuffer::ALLOCATOR_POOL);
 		smooth_buffer.copy_format(buffer);
 		const Vector3f relative_sphere_center = to_vec3f(sphere_center - to_vec3(voxel_box.position));
-		ops::box_blur(buffer, smooth_buffer, blur_radius, relative_sphere_center, sphere_radius);
+		ops::box_blur(buffer, smooth_buffer, blur_radius, relative_sphere_center, sphere_radius, strength, constant_strength);
 
 		paste(voxel_box.position, smooth_buffer, (1 << VoxelBuffer::CHANNEL_SDF));
 
@@ -770,7 +770,7 @@ void VoxelTool::_bind_methods() {
 #endif
 
 	ClassDB::bind_method(
-			D_METHOD("smooth_sphere", "sphere_center", "sphere_radius", "blur_radius"), &VoxelTool::smooth_sphere
+			D_METHOD("smooth_sphere", "sphere_center", "sphere_radius", "blur_radius", "strength", "constant_strength"), &VoxelTool::smooth_sphere, DEFVAL(1.0), DEFVAL(false)
 	);
 	ClassDB::bind_method(
 			D_METHOD("grow_sphere", "sphere_center", "sphere_radius", "strength"), &VoxelTool::grow_sphere

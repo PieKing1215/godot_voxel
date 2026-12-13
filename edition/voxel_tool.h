@@ -117,7 +117,7 @@ public:
 			PackedInt32Array dst_writable_list
 	);
 
-	void smooth_sphere(Vector3 sphere_center, float sphere_radius, int blur_radius);
+	void smooth_sphere(Vector3 sphere_center, float sphere_radius, int blur_radius, float strength = 1.0, bool constant_strength = false);
 	void grow_sphere(Vector3 sphere_center, float sphere_radius, float strength);
 
 	virtual Ref<VoxelRaycastResult> raycast(Vector3 pos, Vector3 dir, float max_distance, uint32_t collision_mask);
