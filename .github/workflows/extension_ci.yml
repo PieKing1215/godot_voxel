@@ -8,7 +8,7 @@ on:
 
 jobs:
   build_binaries:
-    uses: Zylann/godot_voxel/.github/workflows/extension_builds.yml@master
+    uses: PieKing1215/godot_voxel/.github/workflows/extension_builds.yml@custom
     with:
       godot-cpp-branch: master
       # float-precisions: [single, double]
