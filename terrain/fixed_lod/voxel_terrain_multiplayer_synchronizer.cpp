@@ -10,6 +10,7 @@
 #include "../../util/io/serialization.h"
 #include "../../util/profiling.h"
 #include "../../util/string/format.h"
+#include "util/math/funcs.h"
 #include "voxel_terrain.h"
 
 #ifdef TOOLS_ENABLED
@@ -180,19 +181,36 @@ void VoxelTerrainMultiplayerSynchronizer::process() {
 
 		const int peer_id = it->first;
 		ZN_PRINT_VERBOSE(format("Sending {} bytes of block data to peer {}", pba.size(), peer_id));
-		// print_data_hex(Span<const uint8_t>(pba.ptr(), pba.size()));
-		rpc_id(peer_id, VoxelStringNames::get_singleton()._rpc_receive_blocks, pba);
+		// split packets apart so they don't exceed max_packet_size
+		// since steam breaks the connection if we do
+		// https://partner.steamgames.com/doc/api/steamnetworkingtypes#messages
+		// TODO: do this in GodotSteam instead
+		const int max_packet_size = 500000;
+		int64_t start = 0;
+		while (start < pba.size()) {
+			int64_t end = math::min(start + max_packet_size, pba.size());
+			PackedByteArray frag = pba.slice(start, end);
+			start += end - start;
+			// print_data_hex(Span<const uint8_t>(pba.ptr(), pba.size()));
+			ZN_PRINT_VERBOSE(format("Fragment {}", frag.size()));
+			rpc_id(peer_id, VoxelStringNames::get_singleton()._rpc_receive_blocks, frag, start < pba.size());
+		}
 	}
 }
 
-void VoxelTerrainMultiplayerSynchronizer::_b_receive_blocks(PackedByteArray message_data) {
+void VoxelTerrainMultiplayerSynchronizer::_b_receive_blocks(PackedByteArray fragment_data, bool partial) {
 	ZN_PROFILE_SCOPE();
 	ZN_ASSERT_RETURN(_terrain != nullptr);
+
+	_receive_blocks_partial_data.append_array(fragment_data);
+
+	if (partial)
+		return;
 
 	// print_line(String("Client: receive blocks data {1}").format(varray(data.size())));
 	//  print_data_hex(Span<const uint8_t>(data.ptr(), data.size()));
 
-	MemoryReader mr(Span<const uint8_t>(message_data.ptr(), message_data.size()), ENDIANNESS_LITTLE_ENDIAN);
+	MemoryReader mr(Span<const uint8_t>(_receive_blocks_partial_data.ptr(), _receive_blocks_partial_data.size()), ENDIANNESS_LITTLE_ENDIAN);
 
 	const unsigned int block_count = mr.get_32();
 
@@ -217,6 +235,8 @@ void VoxelTerrainMultiplayerSynchronizer::_b_receive_blocks(PackedByteArray mess
 		ZN_ASSERT_RETURN(_terrain != nullptr);
 		_terrain->try_set_block_data(bpos, voxels_p);
 	}
+
+	_receive_blocks_partial_data.clear();
 }
 
 void VoxelTerrainMultiplayerSynchronizer::_b_receive_area(PackedByteArray message_data) {
@@ -286,7 +306,7 @@ void VoxelTerrainMultiplayerSynchronizer::_bind_methods() {
 	// TODO These methods are not supposed to be exposed. They only exist for Godot's high-level multiplayer to find
 	// them.
 	ClassDB::bind_method(
-			D_METHOD("_rpc_receive_blocks", "data"), &VoxelTerrainMultiplayerSynchronizer::_b_receive_blocks
+			D_METHOD("_rpc_receive_blocks", "data", "partial"), &VoxelTerrainMultiplayerSynchronizer::_b_receive_blocks
 	);
 	ClassDB::bind_method(D_METHOD("_rpc_receive_area", "data"), &VoxelTerrainMultiplayerSynchronizer::_b_receive_area);
 }

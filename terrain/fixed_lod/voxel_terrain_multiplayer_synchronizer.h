@@ -40,13 +40,14 @@ private:
 
 	void process();
 
-	void _b_receive_blocks(PackedByteArray message_data);
+	void _b_receive_blocks(PackedByteArray message_data, bool partial);
 	void _b_receive_area(PackedByteArray message_data);
 
 	static void _bind_methods();
 
 	VoxelTerrain *_terrain = nullptr;
 	int _rpc_channel = 0;
+	PackedByteArray _receive_blocks_partial_data;
 
 	struct DeferredBlockMessage {
 		PackedByteArray data;
