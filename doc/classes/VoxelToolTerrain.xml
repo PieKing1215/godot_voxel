@@ -45,5 +45,11 @@
 				[code]batch[/code] can bias randomness by concentrating picks in specific blocks, but if this function is used every frame over time, that bias should average out. If you want no bias at all, set [code]batch_count[/code] to 1.
 			</description>
 		</method>
+		<method name="get_voxel_f_interpolated" qualifiers="const">
+			<return type="float" />
+			<param index="0" name="position" type="Vector3" />
+			<description>
+			</description>
+		</method>
 	</methods>
 </class>

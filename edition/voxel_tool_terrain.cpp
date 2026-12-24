@@ -366,6 +366,10 @@ void VoxelToolTerrain::do_mesh(const VoxelMeshSDF &mesh_sdf, const Transform3D &
 }
 #endif
 
+float VoxelToolTerrain::get_voxel_f_interpolated(Vector3 pos) const {
+	return get_sdf_interpolated([this](Vector3i ipos) { return _get_voxel_f(ipos); }, pos);
+}
+
 VoxelFormat VoxelToolTerrain::get_format() const {
 	ZN_ASSERT(_terrain != nullptr);
 	return _terrain->get_storage().get_format();
@@ -387,6 +391,7 @@ void VoxelToolTerrain::_bind_methods() {
 			&VoxelToolTerrain::do_hemisphere,
 			DEFVAL(0.0)
 	);
+	ClassDB::bind_method(D_METHOD("get_voxel_f_interpolated", "position"), &VoxelToolTerrain::get_voxel_f_interpolated);
 }
 
 } // namespace zylann::voxel

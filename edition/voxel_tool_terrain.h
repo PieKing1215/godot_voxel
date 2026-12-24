@@ -75,6 +75,8 @@ public:
 
 	void for_each_voxel_metadata_in_area(AABB voxel_area, const Callable &callback);
 
+	float get_voxel_f_interpolated(Vector3 position) const override;
+
 	VoxelFormat get_format() const override;
 
 protected:
